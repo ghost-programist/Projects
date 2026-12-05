@@ -4,6 +4,7 @@
 require_once "classes/Book.php";
 require_once "classes/User.php";
 require_once "classes/payMethod.php";
+require_once "classes/Store.php";
 
 session_start();
 
@@ -27,7 +28,7 @@ $customer = new Customer(
 
 if(!isset(($_SESSION["books"]))){
     $_SESSION["books"] = [
-        new Book("Rozdroże kruków", "Andrzej Sapkowski", 2024, 40, 1),
+        new Book("Rozdroże kruków", "Andrzej Sapkowski", 2024, 40, 3),
         new Book("Atomowe nawyki", "James Clear", 2019, 29, 4),
         new Book("Teoria. Pozwól im", "Mel Robbins", 2024, 33, 5),
         new Book("Schroniskowe łamigłówki", "Sławek Gortych", 2020, 37, 10),
@@ -36,6 +37,8 @@ if(!isset(($_SESSION["books"]))){
 
 }
 $books = $_SESSION["books"];
+
+$store = new Store($books);
 
 
 
@@ -58,6 +61,7 @@ $books = $_SESSION["books"];
     <?php foreach ($books as $book): ?>
         <option value="<?= htmlspecialchars($book->title) ?>">
             <?= htmlspecialchars($book->title) ?>
+            (<?= $book->getQuantity() ?> шт.)
         </option>
     <?php endforeach; ?>
 </select><br>
@@ -81,53 +85,42 @@ $books = $_SESSION["books"];
         <?php
         $title_book = $_POST["book"];
         $action = $_POST["action"];
-        $selectedBook = null;
+        $selectedBook = $store->findBook($title_book);;
 
-        foreach ($books as $book){
-            if($book->title === $title_book){ 
-                $selectedBook = $book;
-                break;
-            }
+
+// Проверяем, найдена ли книга
+if ($selectedBook === null) {
+    echo "Книга не найдена!";
+} else {
+
+    if ($action === "take") {
+
+        if ($selectedBook->takeCopy()) {
+            echo "Вы взяли книгу {$selectedBook->title}"  . "<br>";
+             echo "Теперь экземпляров: " . $selectedBook->getQuantity();
+        } else {
+            echo "Нет свободных экземпляров";
         }
-        //выбор действия и действие
-            if ($selectedBook === null) {
-                echo "Книга не найдена!";
-            } else {
-            
-            
-           if ($action === "take") {
 
-            if ($selectedBook->quantity > 0) {
-                $selectedBook->quantity -= 1;
-                echo "Вы взяли книгу {$selectedBook->title}";
-            }else {
-                echo "Нет свободных экземпляров";
-            }
+    } elseif ($action === "return") {
 
-            } 
-        
-        elseif ($action === "return") {
-
-            if ($selectedBook->quantity < $selectedBook->maxQuantity) {
-                $selectedBook->quantity++;
-                echo "Вы вернули книгу {$selectedBook->title}";
-            } else {
-                echo "У вас нет экземпляров этой книги";
-            }
-
-        } 
-        
-        elseif ($action === "description") {
-
-            $selectedBook->opis();
-
+        if ($selectedBook->returnCopy()) {
+            echo "Вы вернули книгу {$selectedBook->title}"  . "<br>";
+             echo "Теперь экземпляров: " . $selectedBook->getQuantity();
+        } else {
+            echo "Невозможно вернуть книгу";
         }
-        else {
-            echo "Неизвестное действие!";
-        }
-        }
+
+    } elseif ($action === "description") {
+
+        $selectedBook->opis();
+
+    } else {
+        echo "Неизвестное действие!";
+    }
+}
         ?>
-        </div>
+        
         <?php endif; ?>
     
 
