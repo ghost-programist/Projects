@@ -36,12 +36,19 @@ if(!isset(($_SESSION["books"]))){
     ];
 
 }
+
+
 $books = $_SESSION["books"];
 
 $store = new Store($books);
 
 
+//проверка роли
+$role = $_POST["role"] ?? $_GET["role"] ?? "customer";
 
+if (!in_array($role, ["customer", "admin"], true)) {
+    $role = "customer";
+}
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -53,76 +60,177 @@ $store = new Store($books);
 </head>
 <body>
 
-<!-- форма выбора книги -->
+    <h2>Library Store</h2>
+
+<form method="GET">
+    <label for="role">Выбери режим:</label>
+
+    <select name="role" id="role">
+        <option value="customer"
+            <?= $role === "customer" ? "selected" : "" ?>>
+            Покупатель
+        </option>
+
+        <option value="admin"
+            <?= $role === "admin" ? "selected" : "" ?>>
+            Администратор
+        </option>
+    </select>
+
+    <button type="submit">Переключить</button>
+</form>
+
+<hr>
+
+<!-- форма пользователя -->
+<?php if ($role === "customer"): ?>
+
+    <h2>Панель покупателя</h2>
+
+    <p>Пользователь: <?= htmlspecialchars($customer->name) ?></p>
+
     <form method="POST">
 
-    <label for="selectBook">Выбери книгу</label><br>
-    <select name="book" id="selectBook">
-    <?php foreach ($books as $book): ?>
-        <option value="<?= htmlspecialchars($book->title) ?>">
-            <?= htmlspecialchars($book->title) ?>
-            (<?= $book->getQuantity() ?> шт.)
-        </option>
-    <?php endforeach; ?>
-</select><br>
+        <input type="hidden" name="role" value="customer">
 
- <button type="submit" name="action" value="take">
-        Купить книгу
-    </button>
+        <label>Выбери книгу:</label><br>
 
-    <button type="submit" name="action" value="return">
-        Вернуть книгу
-    </button>
+        <select name="book">
+            <?php foreach ($store->getBooks() as $book): ?>
+                <option value="<?= htmlspecialchars($book->title) ?>">
+                    <?= htmlspecialchars($book->title) ?>
+                    (<?= $book->getQuantity() ?> шт.)
+                </option>
+            <?php endforeach; ?>
+        </select>
 
-    <button type="submit" name="action" value="description">
-        Описание книги
-    </button>
+        <br><br>
+
+        <button type="submit" name="action" value="take">
+            Купить книгу
+        </button>
+
+        <button type="submit" name="action" value="return">
+            Вернуть книгу
+        </button>
+
+        <button type="submit" name="action" value="description">
+            Описание книги
+        </button>
+
+    </form>
+
+<?php endif; ?>
 
 
-</form>
-<?php if ( isset($_POST["book"], $_POST["action"]) && $_SERVER["REQUEST_METHOD"] === "POST"): ?>
-        
-        <?php
-        $title_book = $_POST["book"];
-        $action = $_POST["action"];
-        $selectedBook = $store->findBook($title_book);;
+<!-- форма администратора -->
+<?php if ($role === "admin"): ?>
+
+    <h2>Панель администратора</h2>
+
+    <p>Администратор: <?= htmlspecialchars($admin->name) ?></p>
+
+    <h3>Добавить книгу</h3>
+
+    <form method="POST">
+
+        <input type="hidden" name="role" value="admin">
+
+        <input type="text" name="title" placeholder="Название книги" required>
+        <input type="text" name="author" placeholder="Автор" required>
+        <input type="number" name="year" placeholder="Год" required>
+        <input type="number" name="price" placeholder="Цена" min="0" required>
+        <input type="number" name="quantity" placeholder="Количество" min="1" required>
+
+        <button type="submit" name="action" value="add">
+            Добавить книгу
+        </button>
+
+    </form>
+
+    <h3>Удалить книгу</h3>
+
+    <form method="POST">
+
+        <input type="hidden" name="role" value="admin">
+
+        <select name="book">
+            <?php foreach ($store->getBooks() as $book): ?>
+                <option value="<?= htmlspecialchars($book->title) ?>">
+                    <?= htmlspecialchars($book->title) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+
+        <button type="submit" name="action" value="remove">
+            Удалить книгу
+        </button>
+
+    </form>
+
+<?php endif; ?>
 
 
-// Проверяем, найдена ли книга
-if ($selectedBook === null) {
-    echo "Книга не найдена!";
-} else {
+<?php
 
-    if ($action === "take") {
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
 
-        if ($selectedBook->takeCopy()) {
-            echo "Вы взяли книгу {$selectedBook->title}"  . "<br>";
-             echo "Теперь экземпляров: " . $selectedBook->getQuantity();
+    $action = $_POST["action"];
+
+    if ($role === "customer" && isset($_POST["book"])) {
+
+        $title = $_POST["book"];
+        $book = $store->findBook($title);
+
+        if ($book === null) {
+            echo "Книга не найдена!";
         } else {
-            echo "Нет свободных экземпляров";
+
+            if ($action === "take") {
+
+                $customer->buyBook($store, $title);
+
+            } elseif ($action === "return") {
+
+                if ($store->returnBook($book)) {
+                    echo "Книга возвращена!";
+                } else {
+                    echo "Невозможно вернуть книгу.";
+                }
+
+            } elseif ($action === "description") {
+
+                $book->opis();
+
+            }
         }
 
-    } elseif ($action === "return") {
+    } elseif ($role === "admin") {
 
-        if ($selectedBook->returnCopy()) {
-            echo "Вы вернули книгу {$selectedBook->title}"  . "<br>";
-             echo "Теперь экземпляров: " . $selectedBook->getQuantity();
-        } else {
-            echo "Невозможно вернуть книгу";
+        if ($action === "add") {
+
+            $newBook = new Book(
+                trim($_POST["title"]),
+                trim($_POST["author"]),
+                (int) $_POST["year"],
+                (int) $_POST["price"],
+                (int) $_POST["quantity"]
+            );
+
+            $admin->addBook($store, $newBook);
+
+        } elseif ($action === "remove" && isset($_POST["book"])) {
+
+            $admin->removeBook($store, $_POST["book"]);
+
         }
-
-    } elseif ($action === "description") {
-
-        $selectedBook->opis();
-
-    } else {
-        echo "Неизвестное действие!";
     }
+
+    // Сохраняем обновлённый каталог
+    $_SESSION["books"] = $store->getBooks();
 }
-        ?>
-        
-        <?php endif; ?>
-    
+
+?>
 
 </body>
 </html>
