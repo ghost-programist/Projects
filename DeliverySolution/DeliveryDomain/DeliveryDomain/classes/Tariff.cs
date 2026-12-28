@@ -4,12 +4,32 @@
 
     public interface UseDeliveryTariff
     {
-        decimal CalculateCost(Shipment shipment);
+        float CalculateCost(Shipment shipment);
     }
 
-    public class DeliveryTariff
+    public class EconomyTariff : UseDeliveryTariff
     {
-        private DeliveryTariff Tariff { get;}
+        public float CalculateCost(Shipment shipment)
+        {
+            
+        }
     }
+
+    public class StandartTariff : UseDeliveryTariff
+    {
+        public float CalculateCost(Shipment shipment)
+        {
+
+        }
+    }
+
+    public class ExpressTariff : UseDeliveryTariff
+    {
+        public float CalculateCost(Shipment shipment)
+        {
+
+        }
+    }
+
 
 }

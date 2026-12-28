@@ -10,7 +10,7 @@
         private string Receiver;
         private float Distance;
         private List<Parcel> Parcels = new List<Parcel>();
-        //Tariff;
+        private DeliveryTariff Tariff { get; }
         private string Courier;
         private ShipmentStatus Status { get; }
 
