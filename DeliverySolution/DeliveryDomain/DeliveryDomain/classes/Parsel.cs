@@ -5,13 +5,13 @@ namespace DeliveryDomain.Classes.Parcel
 
     public class Parcel
     {
-        public string TrackingNumber { get; }
-        public int WeightGramm { get; }
-        public float Length { get; }
-        public float Width { get; }
-        public float Height { get; }
-        public float DeclaredValue { get; }
-        public ParcelCategory Category { get; }
+        private readonly string _trackingNumber;
+        private readonly int _weightGrams;
+        private readonly float _length;
+        private readonly float _width;
+        private readonly float _height;
+        private readonly float _declaredValue;
+        private readonly ParcelCategory _category;
 
         public Parcel(
             string trackingNumber,
@@ -23,13 +23,13 @@ namespace DeliveryDomain.Classes.Parcel
             ParcelCategory category)
         {
 
-            TrackingNumber = trackingNumber;
-            WeightGramm = weight;
-            Length = length;
-            Width = width;
-            Height = height;
-            DeclaredValue = declaredValue;
-            Category = category;
+            _trackingNumber = trackingNumber;
+            _weightGrams = weight;
+            _length = length;
+            _width = width;
+            _height = height;
+            _declaredValue = declaredValue;
+            _category = category;
         }
     }
 }

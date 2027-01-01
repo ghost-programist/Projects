@@ -3,12 +3,13 @@
 
 namespace DeliveryDomain.Classes.Courier
 {
+    using DeliveryDomain.Classes.Shipment;
     public class Courier
     {
-        private int Id;
-        private string Name;
+        private int _id;
+        private string _name;
 
-        public int MaxCapacityGramm { get; }
+        private int _maxCapacityGramm { get; }
         private readonly List<Shipment> _activeShipments = new();
 
         public Courier(
@@ -16,9 +17,9 @@ namespace DeliveryDomain.Classes.Courier
             string name,
             int maxCapacityGramm)
         {
-            Id = id;
-            Name = name;
-            MaxCapacityGramm = maxCapacityGramm;
+            _id = id;
+            _name = name;
+            _maxCapacityGramm = maxCapacityGramm;
         }
 
     }

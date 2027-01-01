@@ -6,23 +6,27 @@
 
     public class Shipment
     {
-        private string Sender;
-        private string Receiver;
-        private float Distance;
-        private List<Parcel> Parcels = new List<Parcel>();
-        private DeliveryTariff Tariff { get; }
-        private string Courier;
-        private ShipmentStatus Status { get; }
+        private readonly string _sender;
+        private readonly string _receiver;
+        private float _distance;
+        private List<Parcel> _parcels = new List<Parcel>();
+        private readonly DeliveryTariff _tariff;
+        private string _courier;
+        private ShipmentStatus _status;
 
         public Shipment(
         string sender,
         string receiver,
-        float distance)
+        float distance,
+        DeliveryTariff tariff,
+        string courier)
         {
-            Sender = sender;
-            Receiver = receiver;
-            Distance = distance;
-            Status = ShipmentStatus.Created;
+            _sender = sender;
+            _receiver = receiver;
+            _distance = distance;
+            _status = ShipmentStatus.Created;
+            tariff = _tariff;
+            courier = _courier;
         }
 
     }
